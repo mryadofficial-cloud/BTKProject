@@ -49,6 +49,10 @@ export default function Home() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [chatMessage, setChatMessage] = useState("");
+  const [chatReply, setChatReply] = useState("");
+  const [chatError, setChatError] = useState("");
+  const [isChatLoading, setIsChatLoading] = useState(false);
 
   function resetForm() {
     setTitle("");
@@ -105,6 +109,43 @@ export default function Home() {
     );
   }
 
+  async function sendChatMessage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const message = chatMessage.trim();
+    if (!message) return;
+
+    setIsChatLoading(true);
+    setChatError("");
+    setChatReply("");
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: [{ role: "user", content: message }],
+        }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        setChatError(data.error ?? "Mesaj gönderilemedi.");
+        return;
+      }
+
+      if (!response.body) {
+        setChatError("Sunucudan yanıt alınamadı.");
+        return;
+      }
+
+      setChatReply(await response.text());
+    } catch {
+      setChatError("Mesaj gönderilirken bir hata oluştu.");
+    } finally {
+      setIsChatLoading(false);
+    }
+  }
+
   return (
     <main className={styles.page}>
       <div className={styles.shell}>
@@ -148,6 +189,24 @@ export default function Home() {
               </button>
             </div>
           </form>
+        </section>
+
+        <section className={styles.chatCard} aria-labelledby="chat-title">
+          <h2 id="chat-title">Chat</h2>
+          <form onSubmit={sendChatMessage} className={styles.chatForm}>
+            <input
+              value={chatMessage}
+              onChange={(event) => setChatMessage(event.target.value)}
+              placeholder="Mesajınızı yazın"
+              aria-label="Chat mesajı"
+              required
+            />
+            <button type="submit" disabled={isChatLoading}>
+              {isChatLoading ? "Gönderiliyor..." : "Gönder"}
+            </button>
+          </form>
+          {chatError && <p className={styles.chatError}>{chatError}</p>}
+          {chatReply && <p className={styles.chatReply}>{chatReply}</p>}
         </section>
 
         <section className={styles.list} aria-live="polite">
