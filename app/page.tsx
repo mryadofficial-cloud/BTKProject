@@ -2,12 +2,14 @@
 
 import { FormEvent, useState, useSyncExternalStore } from "react";
 import styles from "./page.module.css";
+import CategoryFilter, { type Category } from "./components/CategoryFilter";
 
-type Todo = {
+type Task = {
   id: string;
   title: string;
   description: string;
   completed: boolean;
+  category?: Exclude<Category, "Tümü">;
 };
 
 const STORAGE_KEY = "next-crud-items";
@@ -30,14 +32,14 @@ function getServerSnapshot() {
   return "[]";
 }
 
-function saveItems(items: Todo[]) {
+function saveItems(items: Task[]) {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   window.dispatchEvent(new Event(STORAGE_EVENT));
 }
 
-function parseItems(snapshot: string): Todo[] {
+function parseItems(snapshot: string): Task[] {
   try {
-    return JSON.parse(snapshot) as Todo[];
+    return JSON.parse(snapshot) as Task[];
   } catch {
     return [];
   }
@@ -45,19 +47,32 @@ function parseItems(snapshot: string): Todo[] {
 
 export default function Home() {
   const snapshot = useSyncExternalStore(subscribe, getItemsSnapshot, getServerSnapshot);
-  const items = parseItems(snapshot);
+  const tasks = parseItems(snapshot);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [chatMessage, setChatMessage] = useState("");
-  const [chatReply, setChatReply] = useState("");
-  const [chatError, setChatError] = useState("");
-  const [isChatLoading, setIsChatLoading] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<Category>("Tümü");
+  const [newCategory, setNewCategory] =
+    useState<Exclude<Category, "Tümü">>("Kitap");
+
+  const categoryCounts: Partial<Record<Category, number>> = {
+    Tümü: tasks.length,
+    Kitap: tasks.filter((task) => task.category === "Kitap").length,
+    Ders: tasks.filter((task) => task.category === "Ders").length,
+    İş: tasks.filter((task) => task.category === "İş").length,
+    Kişisel: tasks.filter((task) => task.category === "Kişisel").length,
+  };
+
+  const filteredTasks =
+    selectedCategory === "Tümü"
+      ? tasks
+      : tasks.filter((task) => task.category === selectedCategory);
 
   function resetForm() {
     setTitle("");
     setDescription("");
     setEditingId(null);
+    setNewCategory("Kitap");
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -68,82 +83,52 @@ export default function Home() {
 
     if (editingId) {
       saveItems(
-        items.map((item) =>
+        tasks.map((item) =>
           item.id === editingId
-            ? { ...item, title: cleanTitle, description: cleanDescription }
+            ? {
+                ...item,
+                title: cleanTitle,
+                description: cleanDescription,
+                category: newCategory,
+              }
             : item,
         ),
       );
     } else {
       saveItems([
-        ...items,
+        ...tasks,
         {
           id: crypto.randomUUID(),
           title: cleanTitle,
           description: cleanDescription,
           completed: false,
+          category: newCategory,
         },
       ]);
     }
     resetForm();
   }
 
-  function startEditing(item: Todo) {
+  function startEditing(item: Task) {
     setEditingId(item.id);
     setTitle(item.title);
     setDescription(item.description);
+    setNewCategory(item.category ?? "Kitap");
   }
 
   function removeItem(id: string) {
     if (window.confirm("Bu kaydı silmek istediğinize emin misiniz?")) {
-      saveItems(items.filter((item) => item.id !== id));
+      saveItems(tasks.filter((item) => item.id !== id));
       if (editingId === id) resetForm();
     }
   }
 
   function toggleCompleted(id: string) {
     saveItems(
-      items.map((item) =>
+      tasks.map((item) =>
         item.id === id ? { ...item, completed: !item.completed } : item,
       ),
     );
-  }
-
-  async function sendChatMessage(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const message = chatMessage.trim();
-    if (!message) return;
-
-    setIsChatLoading(true);
-    setChatError("");
-    setChatReply("");
-
-    try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: [{ role: "user", content: message }],
-        }),
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        setChatError(data.error ?? "Mesaj gönderilemedi.");
-        return;
-      }
-
-      if (!response.body) {
-        setChatError("Sunucudan yanıt alınamadı.");
-        return;
-      }
-
-      setChatReply(await response.text());
-    } catch {
-      setChatError("Mesaj gönderilirken bir hata oluştu.");
-    } finally {
-      setIsChatLoading(false);
-    }
   }
 
   return (
@@ -154,7 +139,7 @@ export default function Home() {
             <p className={styles.eyebrow}>YÖNETİM PANELİ</p>
             <h1>Görevler</h1>
           </div>
-          <span className={styles.count}>{items.length} kayıt</span>
+          <span className={styles.count}>{tasks.length} kayıt</span>
         </header>
 
         <section className={styles.formCard} aria-labelledby="form-title">
@@ -178,6 +163,22 @@ export default function Home() {
                 rows={3}
               />
             </label>
+            <label>
+              Kategori
+              <select
+                value={newCategory}
+                onChange={(event) =>
+                  setNewCategory(
+                    event.target.value as Exclude<Category, "Tümü">,
+                  )
+                }
+              >
+                <option value="Kitap">Kitap</option>
+                <option value="Ders">Ders</option>
+                <option value="İş">İş</option>
+                <option value="Kişisel">Kişisel</option>
+              </select>
+            </label>
             <div className={styles.formActions}>
               {editingId && (
                 <button type="button" className={styles.secondaryButton} onClick={resetForm}>
@@ -191,32 +192,20 @@ export default function Home() {
           </form>
         </section>
 
-        <section className={styles.chatCard} aria-labelledby="chat-title">
-          <h2 id="chat-title">Chat</h2>
-          <form onSubmit={sendChatMessage} className={styles.chatForm}>
-            <input
-              value={chatMessage}
-              onChange={(event) => setChatMessage(event.target.value)}
-              placeholder="Mesajınızı yazın"
-              aria-label="Chat mesajı"
-              required
-            />
-            <button type="submit" disabled={isChatLoading}>
-              {isChatLoading ? "Gönderiliyor..." : "Gönder"}
-            </button>
-          </form>
-          {chatError && <p className={styles.chatError}>{chatError}</p>}
-          {chatReply && <p className={styles.chatReply}>{chatReply}</p>}
-        </section>
+        <CategoryFilter
+          selected={selectedCategory}
+          onSelect={setSelectedCategory}
+          counts={categoryCounts}
+        />
 
         <section className={styles.list} aria-live="polite">
-          {items.length === 0 ? (
+          {filteredTasks.length === 0 ? (
             <div className={styles.empty}>
-              <strong>Henüz kayıt yok</strong>
+              <strong>Bu kategoride kayıt yok</strong>
               <span>Yeni bir görev ekleyerek başlayın.</span>
             </div>
           ) : (
-            items.map((item) => (
+            filteredTasks.map((item) => (
               <article className={`${styles.item} ${item.completed ? styles.completed : ""}`} key={item.id}>
                 <button
                   type="button"
@@ -230,6 +219,7 @@ export default function Home() {
                 <div className={styles.itemContent}>
                   <h3>{item.title}</h3>
                   {item.description && <p>{item.description}</p>}
+                  {item.category && <p>{item.category}</p>}
                 </div>
                 <div className={styles.itemActions}>
                   <button type="button" onClick={() => startEditing(item)}>Düzenle</button>

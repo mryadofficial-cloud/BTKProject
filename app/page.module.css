@@ -69,7 +69,8 @@
 }
 
 .form input,
-.form textarea {
+.form textarea,
+.form select {
   width: 100%;
   border: 1px solid #d9dce3;
   border-radius: 10px;
@@ -80,7 +81,8 @@
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.form input {
+.form input,
+.form select {
   height: 44px;
   padding: 0 13px;
 }
@@ -92,7 +94,8 @@
 }
 
 .form input:focus,
-.form textarea:focus {
+.form textarea:focus,
+.form select:focus {
   border-color: #6366f1;
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.13);
 }

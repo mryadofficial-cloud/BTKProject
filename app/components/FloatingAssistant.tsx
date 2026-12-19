@@ -76,6 +76,12 @@ export default function FloatingAssistant() {
           { role: "assistant", content: fullText },
         ]);
       }
+
+      fullText += decoder.decode();
+      setMessages((prev) => [
+        ...prev.slice(0, -1),
+        { role: "assistant", content: fullText },
+      ]);
     } catch {
       setError("Sunucuya bağlanılamadı. Yerel sunucuyu kontrol edin.");
       setMessages(updated);

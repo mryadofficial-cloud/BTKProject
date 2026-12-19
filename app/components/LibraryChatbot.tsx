@@ -38,7 +38,19 @@ export default function LibraryChatbot() {
         return;
       }
 
-      setReply(await response.text());
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let streamedReply = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        streamedReply += decoder.decode(value, { stream: true });
+        setReply(streamedReply);
+      }
+
+      streamedReply += decoder.decode();
+      setReply(streamedReply);
       setMessage("");
     } catch {
       setError("Mesaj gönderilirken bir hata oluştu.");

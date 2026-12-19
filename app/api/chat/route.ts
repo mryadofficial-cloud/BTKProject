@@ -69,9 +69,13 @@ export async function POST(request: Request) {
         let buffer = "";
         const emit = (line: string) => {
           if (!line.trim()) return;
-          const json = JSON.parse(line);
-          const chunk = json?.message?.content;
-          if (chunk) controller.enqueue(encoder.encode(chunk));
+          try {
+            const json = JSON.parse(line);
+            const chunk = json?.message?.content;
+            if (chunk) controller.enqueue(encoder.encode(chunk));
+          } catch (error) {
+            console.error("Ollama akış satırı okunamadı:", error);
+          }
         };
 
         try {
