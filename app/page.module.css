@@ -1,0 +1,235 @@
+.page {
+  min-height: 100vh;
+  padding: 64px 24px;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.12), transparent 32%),
+    #f4f5f7;
+  color: #191b20;
+  font-family: var(--font-geist-sans);
+}
+
+.shell {
+  width: min(880px, 100%);
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.header h1 {
+  font-size: clamp(36px, 7vw, 56px);
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+
+.eyebrow {
+  margin-bottom: 12px;
+  color: #6366f1;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.count {
+  margin-bottom: 3px;
+  color: #737780;
+  font-size: 14px;
+}
+
+.formCard {
+  margin-bottom: 20px;
+  padding: 28px;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 18px 50px rgba(28, 31, 38, 0.07);
+}
+
+.formCard h2 {
+  margin-bottom: 20px;
+  font-size: 20px;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form label {
+  display: grid;
+  gap: 8px;
+  color: #555962;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.form input,
+.form textarea {
+  width: 100%;
+  border: 1px solid #d9dce3;
+  border-radius: 10px;
+  background: #fff;
+  color: #191b20;
+  font: inherit;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form input {
+  height: 44px;
+  padding: 0 13px;
+}
+
+.form textarea {
+  resize: vertical;
+  min-height: 44px;
+  padding: 11px 13px;
+}
+
+.form input:focus,
+.form textarea:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.13);
+}
+
+.formActions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.formActions button,
+.itemActions button {
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 15px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primaryButton {
+  background: #24262d;
+  color: #fff;
+}
+
+.primaryButton:hover {
+  background: #6366f1;
+}
+
+.secondaryButton {
+  background: #eceef2;
+  color: #4d5058;
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(28, 31, 38, 0.04);
+}
+
+.check {
+  width: 22px;
+  height: 22px;
+  border: 2px solid #c7cad2;
+  border-radius: 50%;
+  background: #fff;
+  color: #fff;
+  cursor: pointer;
+}
+
+.completed .check {
+  border-color: #6366f1;
+  background: #6366f1;
+}
+
+.itemContent {
+  min-width: 0;
+}
+
+.itemContent h3 {
+  font-size: 16px;
+}
+
+.itemContent p {
+  margin-top: 4px;
+  color: #747780;
+  font-size: 14px;
+}
+
+.completed .itemContent h3,
+.completed .itemContent p {
+  color: #a1a4ac;
+  text-decoration: line-through;
+}
+
+.itemActions {
+  display: flex;
+  gap: 7px;
+}
+
+.itemActions button {
+  padding: 8px 10px;
+  background: #f1f2f5;
+  color: #555962;
+  font-size: 12px;
+}
+
+.itemActions .delete {
+  background: #fff1f2;
+  color: #d83b49;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 54px 20px;
+  border: 1px dashed #d4d7df;
+  border-radius: 14px;
+  color: #737780;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.empty strong {
+  color: #32343a;
+}
+
+@media (max-width: 680px) {
+  .page {
+    padding: 36px 16px;
+  }
+
+  .form {
+    grid-template-columns: 1fr;
+  }
+
+  .formActions {
+    grid-column: 1;
+  }
+
+  .item {
+    grid-template-columns: auto 1fr;
+  }
+
+  .itemActions {
+    grid-column: 2;
+  }
+}
